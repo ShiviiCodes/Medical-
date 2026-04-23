@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediOS — Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <h2>MediOS</h2>
+        <span>Hospital System</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="/" class="nav-link active">
+        <span class="nav-icon">⬡</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="/register" class="nav-link">
+        <span class="nav-icon">＋</span>
+        <span>Register Patient</span>
+      </a>
+      <a href="/patients" class="nav-link">
+        <span class="nav-icon">◫</span>
+        <span>Patient Records</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">System</div>
+      <a href="/cache" class="nav-link">
+        <span class="nav-icon">⚡</span>
+        <span>Cache API</span>
+      </a>
+      <a href="/graph" class="nav-link">
+        <span class="nav-icon">◈</span>
+        <span>Graph API</span>
+      </a>
+      <a href="/api/stats" class="nav-link">
+        <span class="nav-icon">◉</span>
+        <span>Stats API</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="badge">ML POWERED</div>
+      <div>Random Forest · 41 diseases</div>
+      <div style="margin-top:4px">133 symptom features</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div class="breadcrumb">MediOS / Dashboard</div>
+      <h1>Overview</h1>
+      <p>Real-time patient analytics and system status</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total }}</div>
+        <div class="stat-label">Total Patients</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon">🧬</div>
+        <div class="stat-value">41</div>
+        <div class="stat-label">Detectable Diseases</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">🤖</div>
+        <div class="stat-value">ML</div>
+        <div class="stat-label">AI-Powered Diagnosis</div>
+        <div class="stat-change">Active</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-icon">📊</div>
+        <div class="stat-value">{{ common }}</div>
+        <div class="stat-label">Most Common Disease</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🏆 Top Diseases</div>
+          <a href="/patients" class="panel-action">View all →</a>
+        </div>
+        {% if chart_data %}
+        <div class="bar-chart">
+          {% set max_count = chart_data[0].count %}
+          {% for item in chart_data %}
+          <div class="bar-item">
+            <div class="bar-meta">
+              <span>{{ item.disease }}</span>
+              <span style="color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 600;">{{ item.count }}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ (item.count / max_count * 100)|int }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-icon">📊</div><p>No data yet</p></div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🏥 Departments</div>
+        </div>
+        {% if dept_data %}
+        <div class="donut-chart">
+          {% set colors = ['#00d2ff','#7b2fff','#00ff88','#ffa502','#ff4757','#eccc68'] %}
+          {% for item in dept_data %}
+          <div class="dept-pill">
+            <div class="dept-dot" style="background: {{ colors[loop.index0 % colors|length] }}"></div>
+            <span>{{ item.dept }}</span>
+            <strong style="margin-left: 4px; font-family: 'Syne', sans-serif; font-size: 11px;">{{ item.count }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-icon">🏥</div><p>No departments yet</p></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RECENT PATIENTS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🕐 Recent Registrations</div>
+        <a href="/patients" class="panel-action">All records →</a>
+      </div>
+      {% if recent %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Age</th>
+              <th>Disease</th>
+              <th>Department</th>
+              <th>Doctor</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for p in recent %}
+            <tr>
+              <td>
+                <div class="name-cell">
+                  <div class="avatar">{{ p.name[0].upper() }}</div>
+                  <span>{{ p.name }}</span>
+                </div>
+              </td>
+              <td>{{ p.age }}</td>
+              <td><span class="disease-tag">{{ p.disease }}</span></td>
+              <td><span class="dept-tag">{{ p.department or '—' }}</span></td>
+              <td style="font-size: 12px; color: var(--muted);">{{ p.doctor }}</td>
+              <td style="font-size: 12px; color: var(--muted);">{{ p.date }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h3>No patients yet</h3>
+        <p>Register your first patient to get started</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="quick-actions">
+      <a href="/register" class="action-card">
+        <div class="icon">🩺</div>
+        <div class="label">Register Patient</div>
+        <div class="desc">AI-powered disease prediction from symptoms</div>
+      </a>
+      <a href="/patients" class="action-card">
+        <div class="icon">📋</div>
+        <div class="label">View Records</div>
+        <div class="desc">Search and filter all patient data</div>
+      </a>
+      <a href="/api/stats" class="action-card">
+        <div class="icon">🔌</div>
+        <div class="label">REST API</div>
+        <div class="desc">JSON endpoints for all system data</div>
+      </a>
+      <a href="/cache" class="action-card">
+        <div class="icon">⚡</div>
+        <div class="label">LRU Cache</div>
+        <div class="desc">Recently accessed patient cache</div>
+      </a>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediOS — Register Patient</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <h2>MediOS</h2>
+        <span>Hospital System</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="/" class="nav-link"><span class="nav-icon">⬡</span><span>Dashboard</span></a>
+      <a href="/register" class="nav-link active"><span class="nav-icon">＋</span><span>Register Patient</span></a>
+      <a href="/patients" class="nav-link"><span class="nav-icon">◫</span><span>Patient Records</span></a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="badge">ML POWERED</div>
+      <div>Random Forest · 41 diseases</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+      <div style="background: rgba(255,71,87,0.12); border: 1px solid rgba(255,71,87,0.3); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; color: #ff6b7a; font-size: 13px;">⚠️ {{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <div class="page-header">
+      <div class="breadcrumb">MediOS / Register Patient</div>
+      <h1>New Patient</h1>
+      <p>Select symptoms to generate an AI-powered diagnosis</p>
+    </div>
+
+    <form method="POST" action="/register">
+      <div class="register-grid">
+
+        <!-- LEFT: Patient Info -->
+        <div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">👤 Patient Details</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input class="form-input" name="name" placeholder="e.g. Rahul Sharma" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Age</label>
+              <input class="form-input" name="age" type="number" placeholder="e.g. 32" min="1" max="120" required>
+            </div>
+          </div>
+
+          <!-- AI Info Card -->
+          <div class="panel" style="border-color: rgba(0,210,255,0.25);">
+            <div style="display:flex; gap: 14px; align-items: flex-start;">
+              <div style="font-size: 28px; flex-shrink:0;">🤖</div>
+              <div>
+                <div style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 6px;">AI Diagnosis Engine</div>
+                <div style="font-size: 12px; color: var(--muted); line-height: 1.7;">
+                  Powered by a <strong style="color: var(--accent);">Random Forest</strong> model trained on <strong style="color: var(--accent);">4,920 patient records</strong> across <strong style="color: var(--accent);">41 diseases</strong> with 133 symptom features.
+                  <br><br>
+                  Select at least <strong style="color: var(--accent3);">1–3 symptoms</strong> for accurate prediction.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 4px; padding: 14px; font-size: 15px; font-family: 'Syne', sans-serif; font-weight: 600; border-radius: 12px; letter-spacing: 0.5px;">
+            🚀 Generate Diagnosis
+          </button>
+        </div>
+
+        <!-- RIGHT: Symptoms -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🩺 Select Symptoms</div>
+            <span class="selected-count" id="count-display">0 selected</span>
+          </div>
+
+          <div class="symptom-search form-group">
+            <input class="form-input" type="text" id="sym-search" placeholder="🔍 Filter symptoms..." autocomplete="off">
+          </div>
+
+          <div class="symptoms-container">
+            <div class="symptom-chips" id="chips-wrap">
+              {% for sym in symptoms %}
+              <div class="chip-wrap">
+                <input type="checkbox" class="symptom-chip" name="symptoms"
+                  value="{{ sym }}"
+                  id="sym_{{ loop.index }}"
+                  onchange="updateCount()">
+                <label for="sym_{{ loop.index }}">{{ sym }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  </main>
+</div>
+
+<script>
+function updateCount() {
+  const checked = document.querySelectorAll('.symptom-chip:checked').length;
+  document.getElementById('count-display').textContent = checked + ' selected';
+}
+
+document.getElementById('sym-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  document.querySelectorAll('.chip-wrap').forEach(wrap => {
+    const label = wrap.querySelector('label').textContent.toLowerCase();
+    wrap.style.display = (!q || label.includes(q)) ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>

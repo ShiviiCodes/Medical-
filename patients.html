@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediOS — Patient Records</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <h2>MediOS</h2>
+        <span>Hospital System</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="/" class="nav-link"><span class="nav-icon">⬡</span><span>Dashboard</span></a>
+      <a href="/register" class="nav-link"><span class="nav-icon">＋</span><span>Register Patient</span></a>
+      <a href="/patients" class="nav-link active"><span class="nav-icon">◫</span><span>Patient Records</span></a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">System</div>
+      <a href="/cache" class="nav-link"><span class="nav-icon">⚡</span><span>Cache API</span></a>
+      <a href="/graph" class="nav-link"><span class="nav-icon">◈</span><span>Graph API</span></a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="badge">ML POWERED</div>
+      <div>Random Forest · 41 diseases</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="breadcrumb">MediOS / Patient Records</div>
+      <h1>Patient Records</h1>
+      <p>{{ data|length }} patient{% if data|length != 1 %}s{% endif %} found</p>
+    </div>
+
+    <!-- SEARCH & FILTER -->
+    <form method="get" class="search-row">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" name="search" value="{{ search }}" placeholder="Search by patient name...">
+      </div>
+      <select class="filter-select" name="dept" onchange="this.form.submit()">
+        <option value="">All Departments</option>
+        {% for d in depts %}
+        <option value="{{ d }}" {% if d == dept_filter %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if search or dept_filter %}
+      <a href="/patients" style="color: var(--muted); font-size: 13px; text-decoration: none; white-space: nowrap;">✕ Clear</a>
+      {% endif %}
+    </form>
+
+    <!-- TABLE -->
+    <div class="panel" style="padding: 0; overflow: hidden;">
+      {% if data %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Age</th>
+              <th>Disease</th>
+              <th>Department</th>
+              <th>Doctor</th>
+              <th>Confidence</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for p in data %}
+            <tr class="patient-row">
+              <td>
+                <div class="name-cell">
+                  <div class="avatar">{{ p.name[0].upper() }}</div>
+                  <div>
+                    <div style="font-weight: 500;">{{ p.name }}</div>
+                    <div style="font-size: 11px; color: var(--muted);">#{{ p.id }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ p.age }}</td>
+              <td><span class="disease-tag">{{ p.disease }}</span></td>
+              <td><span class="dept-tag">{{ p.department or '—' }}</span></td>
+              <td style="font-size: 12px; color: var(--muted);">{{ p.doctor }}</td>
+              <td>
+                {% if p.confidence %}
+                <div class="confidence-bar">
+                  <div class="conf-track">
+                    <div class="conf-fill" style="width: {{ p.confidence }}%"></div>
+                  </div>
+                  <span>{{ p.confidence|round(1) }}%</span>
+                </div>
+                {% else %}
+                <span style="color: var(--muted); font-size: 12px;">—</span>
+                {% endif %}
+              </td>
+              <td style="font-size: 12px; color: var(--muted);">{{ p.date }}</td>
+              <td>
+                <form method="POST" action="/delete/{{ p.id }}" onsubmit="return confirm('Delete {{ p.name }}?')">
+                  <button type="submit" class="btn-delete">✕ Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No patients found</h3>
+        <p>Try adjusting your search or <a href="/register" style="color: var(--accent);">register a new patient</a></p>
+      </div>
+      {% endif %}
+    </div>
+
+  </main>
+</div>
+</body>
+</html>

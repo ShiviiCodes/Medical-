@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediOS — Diagnosis Result</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <div>
+        <h2>MediOS</h2>
+        <span>Hospital System</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="/" class="nav-link"><span class="nav-icon">⬡</span><span>Dashboard</span></a>
+      <a href="/register" class="nav-link"><span class="nav-icon">＋</span><span>Register Patient</span></a>
+      <a href="/patients" class="nav-link"><span class="nav-icon">◫</span><span>Patient Records</span></a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="breadcrumb">MediOS / Register / Diagnosis Result</div>
+      <h1>Diagnosis Complete</h1>
+      <p>AI-generated prediction based on selected symptoms</p>
+    </div>
+
+    <div class="result-container">
+
+      <!-- MongoDB Save Confirmation -->
+      <div style="background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.25); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; font-size: 13px;">
+        <span style="font-size: 18px;">🗄️</span>
+        <span style="color: var(--accent3);">Patient saved to <strong>MongoDB</strong> — visible in Compass under <strong>medios → patients</strong></span>
+      </div>
+
+      <!-- MAIN RESULT CARD -->
+      <div class="result-hero">
+        <span class="result-icon">{{ icon }}</span>
+        <div class="result-disease">{{ patient.disease }}</div>
+        <div class="result-conf">
+          Confidence: <strong>{{ confidence }}%</strong>
+        </div>
+
+        <div class="result-doctor-card">
+          <div class="doctor-avatar">👨‍⚕️</div>
+          <div>
+            <div class="doctor-name">{{ patient.doctor }}</div>
+            <div class="doctor-dept">{{ patient.department }}</div>
+          </div>
+          <div style="margin-left: auto; text-align: right; font-size: 12px; color: var(--muted);">
+            <div>{{ date }}</div>
+            <div style="margin-top: 2px; color: var(--accent); font-family: 'Syne', sans-serif;">Assigned</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PATIENT INFO -->
+      <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-title" style="margin-bottom: 16px;">👤 Patient Summary</div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <div>
+            <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Name</div>
+            <div style="font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;">{{ patient.name }}</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Age</div>
+            <div style="font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;">{{ patient.age }}</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Registered</div>
+            <div style="font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;">{{ date }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALTERNATIVE DIAGNOSES -->
+      {% if top3 and top3|length > 1 %}
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🔬 Alternative Diagnoses</div>
+          <span style="font-size: 11px; color: var(--muted);">Model top predictions</span>
+        </div>
+        <div class="alternatives-grid">
+          {% for disease, conf in top3[1:] %}
+          <div class="alt-card">
+            <div class="alt-disease">{{ disease }}</div>
+            <div class="confidence-bar">
+              <div class="conf-track" style="width: 80px;">
+                <div class="conf-fill" style="width: {{ conf }}%"></div>
+              </div>
+              <span class="alt-conf">{{ conf }}%</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ACTIONS -->
+      <div style="display: flex; gap: 12px; margin-top: 8px;">
+        <a href="/patients" class="btn-back">📋 View All Patients</a>
+        <a href="/register" class="btn btn-primary">＋ Register Another</a>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>
